@@ -1,13 +1,13 @@
 import { ArrowDownToLine, ArrowRight, Check, FileJson, ListMusic, LockKeyhole, Music2, ShieldCheck } from 'lucide-react'
 
-export function BackupWorkspace() {
+export function BackupWorkspace({ configured, connected }: { configured: boolean; connected: boolean }) {
   return (
     <main id="inicio" className="min-w-0 flex-1">
       <header className="flex h-20 items-center justify-between border-b border-border px-6 sm:px-10 lg:px-14">
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <span>Tu espacio</span><span className="text-border">/</span><span className="font-medium text-foreground">Inicio</span>
         </div>
-        <span className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground"><span className="size-2 rounded-full bg-muted-foreground" /> Sin conectar</span>
+        <span className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-2 text-xs font-medium text-muted-foreground"><span className={`size-2 rounded-full ${connected ? 'bg-accent' : 'bg-muted-foreground'}`} /> {connected ? 'Conectado' : 'Sin conectar'}</span>
       </header>
 
       <div className="mx-auto flex max-w-6xl flex-col gap-12 px-6 py-10 sm:px-10 sm:py-14 lg:px-14">
@@ -26,10 +26,18 @@ export function BackupWorkspace() {
                 <p className="max-w-md text-sm leading-6 text-muted-foreground">Conecta tu cuenta para reunir tus playlists y preparar una copia de seguridad de tus canciones.</p>
               </div>
               <div className="flex flex-col items-start gap-3">
-                <button type="button" disabled aria-describedby="connect-status" className="flex h-12 items-center gap-3 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground opacity-75 disabled:cursor-not-allowed">
-                  Conectar Spotify <ArrowRight aria-hidden="true" className="size-4" />
-                </button>
-                <p id="connect-status" className="max-w-sm text-xs leading-5 text-muted-foreground">Conexión temporalmente no disponible. La integración con Spotify aún necesita configurarse.</p>
+                {configured ? (
+                  <a href="/api/auth/login/spotify" aria-describedby="connect-status" className="flex h-12 items-center gap-3 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+                    {connected ? 'Reconectar Spotify' : 'Conectar Spotify'} <ArrowRight aria-hidden="true" className="size-4" />
+                  </a>
+                ) : (
+                  <button type="button" disabled aria-describedby="connect-status" className="flex h-12 items-center gap-3 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground opacity-75 disabled:cursor-not-allowed">
+                    Conectar Spotify <ArrowRight aria-hidden="true" className="size-4" />
+                  </button>
+                )}
+                <p id="connect-status" className="max-w-sm text-xs leading-5 text-muted-foreground">
+                  {!configured ? 'Conexión temporalmente no disponible. La integración con Spotify aún necesita configurarse.' : connected ? 'Tu cuenta de Spotify está conectada.' : 'Te llevaremos a Spotify para autorizar el acceso de lectura.'}
+                </p>
               </div>
               <p className="flex items-center gap-2 text-xs text-muted-foreground"><LockKeyhole aria-hidden="true" className="size-3.5" /> Tus credenciales nunca se muestran aquí.</p>
             </div>
